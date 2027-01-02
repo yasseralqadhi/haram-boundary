@@ -1503,27 +1503,6 @@ aside:has(#detail:not([hidden])) {
     font-size: 12px;
   }
 }
-.ranges {
-  display: flex;
-  gap: 5px;
-  padding: 6px 14px 10px;
-  background: #fff7e9;
-}
-.ranges button {
-  color: #795622;
-  border: 1px solid #dfd2ba;
-  flex: 1;
-  padding: 6px 3px;
-  font-size: 13px;
-}
-.ranges button[aria-pressed="true"] {
-  background: #795622;
-  color: white;
-}
-#viewer .ranges button,
-.ranges button {
-  border-radius: 6px;
-}
 .archive {
   margin: 14px 0 20px;
   border: 1px solid #e6d9bf;

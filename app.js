@@ -420,30 +420,35 @@ function bindPhoto() {
 
 const viewer = $("#viewer");
 const angles = ["الشمال", "الشرق", "الجنوب", "الغرب"];
-const ranges = ["واسع", "متوسط", "قريب", "مرتفع"];
 function viewsFor(r) {
   if (!grid[r.id]) return [];
   const overhead = {
     bearing: -1,
-    level: 0,
+
     title: "من الأعلى",
     kind: "صورة فضائية · ٢٣ ديسمبر ٢٠٢٦",
     note: "صورة سينتينل ٢ لمحيط الموقع. الشمال أعلى الصورة، وعرض المشهد ٣٫٤ كم. دقة البكسل ١٠ أمتار، فلا تُرى الأعلام الفردية أو التفاصيل المعمارية.",
   };
-  const note =
-    "منظور محسوب من صورة سينتينل ٢ ونموذج ارتفاعات كوبرنيكوس الأقدم بدقة ٣٠ م. تمثل الدائرة مركز الإحداثيات وقد تحجب التضاريس الموقع. هذه محاكاة لتضاريس المنطقة، وليست لقطة درون.";
-  return [
-    overhead,
-    ...angles.flatMap((angle, bearing) =>
-      ranges.map((range, level) => ({
-        bearing,
-        level,
-        title: "من " + angle + " · " + range,
-        kind: "منظور تضاريسي",
-        note,
-      })),
-    ),
-  ];
+  const views = angles.map((angle, bearing) => ({
+    bearing,
+    button: angle,
+    title: "من " + angle,
+    kind: "منظور أمامي",
+    note:
+      "محاكاة لتضاريس المنطقة من " +
+      angle +
+      " باتجاه الإحداثيات، مبنية على سينتينل ٢ وارتفاعات كوبرنيكوس بدقة ٣٠ م. لا تمثّل التفاصيل المعمارية أو شكل العَلَم نفسه.",
+  }));
+  views.unshift({ ...overhead, button: "أعلى" });
+  if (r.id === "2-0")
+    views.unshift({
+      bearing: 4,
+      button: "الحرم",
+      title: "من جهة الحرم",
+      kind: "منظور أمامي",
+      note: "منظور محسوب من فوق موقع المسجد الحرام باتجاه جبل النور، نحو الشمال الشرقي بزاوية ٤٣° تقريبًا. ارتفاع الكاميرا الافتراضية ٤٦٠ م فوق سطح البحر لإظهار القمة. لا يمثل الرؤية من صحن المسجد.",
+    });
+  return views;
 }
 function showGallery(r, views) {
   if (!views.length) return;
@@ -453,24 +458,23 @@ function showGallery(r, views) {
   function draw(target, large) {
     const view = views[index];
     const aerial = view.bearing < 0;
-    const label = aerial ? view.kind : view.kind + " " + view.title;
+    const label = aerial ? view.kind : "محاكاة · " + view.title;
     target.innerHTML = `
    <button class="scene" title="${large ? "إغلاق" : "عرض المشهد كاملًا"}">
      <canvas width="800" height="440" aria-label="${r.title} · ${label}" role="img"></canvas>
-     <i class="targetPoint" aria-hidden="true"></i>
+     ${aerial ? '<i class="targetPoint" aria-hidden="true"></i>' : ""}
      <span>${icon(large ? "x" : "maximize")}</span>
    </button>
    <div class="bearings" role="group" aria-label="اتجاه المشهد">
-    ${["أعلى", ...angles].map((text, i) => `<button aria-pressed="${i === view.bearing + 1}" title="${i ? "من " + text : "من الأعلى"}">${text}</button>`).join("")}
+    ${views.map((item, i) => `<button aria-pressed="${i === index}" title="${item.title}">${item.button}</button>`).join("")}
    </div>
    <div class="caption">
      <span aria-live="polite">${label}</span>
      <div class="slides"><button title="المشهد السابق">${icon("chevron-right")}</button><b>${index + 1} / ${views.length}</b><button title="المشهد التالي">${icon("chevron-left")}</button></div>
    </div>
-   ${aerial ? "" : `<div class="ranges" role="group" aria-label="زاوية التصوير">${ranges.map((range, i) => `<button aria-pressed="${i === view.level}">${range}</button>`).join("")}</div>`}
    ${large ? `<p>${view.note}</p><small>Contains modified Copernicus Sentinel data (2026)${aerial ? "" : " · Produced using Copernicus WorldDEM-30 © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018 provided under COPERNICUS by the European Union and ESA, all rights reserved"}</small>` : ""}`;
     const canvas = target.querySelector("canvas");
-    render(canvas, view.bearing, view.level)
+    render(canvas, view.bearing)
       .then(() => (canvas.dataset.ready = "true"))
       .catch(() => {
         if (canvas.isConnected)
@@ -485,20 +489,9 @@ function showGallery(r, views) {
     target.querySelectorAll(".bearings button").forEach(
       (b, i) =>
         (b.onclick = () => {
-          const next = i === 0 ? 0 : 1 + (i - 1) * ranges.length + view.level;
-          change(next - index, ".bearings button:nth-child(" + (i + 1) + ")");
+          change(i - index, ".bearings button:nth-child(" + (i + 1) + ")");
         }),
     );
-    target
-      .querySelectorAll(".ranges button")
-      .forEach(
-        (b, i) =>
-          (b.onclick = () =>
-            change(
-              i - view.level,
-              ".ranges button:nth-child(" + (i + 1) + ")",
-            )),
-      );
     target
       .querySelectorAll(".slides button")
       .forEach((b, i) => (b.onclick = () => change(i ? 1 : -1)));
