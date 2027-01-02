@@ -7,13 +7,19 @@
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
     <title>حدود الحرم المكي | الخريطة التفاعلية</title>
-    <link rel="icon" href="logo.svg" />
+    <link
+      rel="preload"
+      href="fonts/BirminghamHijazi-Regular.ttf"
+      as="font"
+      type="font/ttf"
+      crossorigin
+    />
     <link rel="stylesheet" href="vendor/leaflet.css" />
     <link rel="stylesheet" href="style.css" />
   </head>
   <body class="front">
     <header>
-      <button id="brand"><img src="logo.svg" alt="" />أطلس الحرم</button>
+      <button id="brand">أطلس الحرم</button>
       <nav>
         <button id="start">الرئيسية</button>
         <button id="home">الخريطة التفاعلية</button>
@@ -38,7 +44,6 @@
       <section class="hero">
         <button id="landscape" aria-label="فتح خريطة الحدود التفاعلية">
           <svg id="terrain" viewBox="0 0 1000 640" aria-hidden="true"></svg>
-          <img class="rose" src="logo.svg" alt="" />
         </button>
         <div class="intro">
           <div class="tag">مكة المكرمة</div>
@@ -160,6 +165,15 @@
         <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a>
         عبر OpenFreeMap وOpenMapTiles. صور الأقمار الصناعية من Esri.</small
       >
+      <p>
+        <small
+          >الخط الحجازي
+          <a href="fonts/BirminghamHijazi-LICENSE.txt">Birmingham Hijazi</a> من
+          تصميم Aland Kawa Ali. خط
+          <a href="https://font.thmanyah.com/">ثمانية</a> للنصوص
+          والواجهة.</small
+        >
+      </p>
     </dialog>
     <script src="vendor/leaflet.js"></script>
     <script src="vendor/icons.js"></script>

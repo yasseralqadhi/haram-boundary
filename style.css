@@ -1,4 +1,37 @@
 @font-face {
+  font-family: Hijazi;
+  src: url(fonts/BirminghamHijazi-Regular.ttf) format("truetype");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Thmanyah Sans";
+  src:
+    local("Thmanyah Sans Regular"),
+    url("https://cdn.jsdelivr.net/gh/engdawood/thmanyah-font-web@4266a9d/fonts/thmanyah-sans/woff2/thmanyah-sans-Regular.woff2")
+      format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Thmanyah Sans";
+  src:
+    local("Thmanyah Sans Medium"),
+    url("https://cdn.jsdelivr.net/gh/engdawood/thmanyah-font-web@4266a9d/fonts/thmanyah-sans/woff2/thmanyah-sans-Medium.woff2")
+      format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Thmanyah Sans";
+  src:
+    local("Thmanyah Sans Bold"),
+    url("https://cdn.jsdelivr.net/gh/engdawood/thmanyah-font-web@4266a9d/fonts/thmanyah-sans/woff2/thmanyah-sans-Bold.woff2")
+      format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
   font-family: Tajawal;
   font-weight: 400;
   src: url(fonts/tajawal-arabic-400-normal.woff2);
@@ -38,7 +71,8 @@
 body {
   margin: 0;
   font:
-    500 16px Tajawal,
+    500 16px "Thmanyah Sans",
+    Tajawal,
     Arial,
     sans-serif;
   color: var(--ink);
@@ -321,7 +355,8 @@ u {
   display: grid;
   place-items: center;
   font:
-    700 14px Tajawal,
+    700 14px "Thmanyah Sans",
+    Tajawal,
     Arial,
     sans-serif;
   direction: rtl;
@@ -669,11 +704,10 @@ header {
   border-bottom: 1px solid #ebd19b36;
 }
 #brand {
-  font: 700 29px Amiri;
+  font:
+    400 34px Hijazi,
+    Amiri;
   gap: 10px;
-}
-#brand img {
-  width: 49px;
 }
 nav {
   gap: 2.4vw;
@@ -751,18 +785,13 @@ body:not(.front) nav .active:after {
 }
 #terrain text {
   fill: #fff6de;
-  font: 700 21px Tajawal;
+  font:
+    700 21px "Thmanyah Sans",
+    Tajawal;
   paint-order: stroke;
   stroke: #142826;
   stroke-width: 4;
   stroke-linejoin: round;
-}
-.rose {
-  width: 8%;
-  position: absolute;
-  left: 8%;
-  top: 9%;
-  opacity: 0.85;
 }
 .hero:before {
   content: "";
@@ -802,7 +831,9 @@ body:not(.front) nav .active:after {
   background: linear-gradient(90deg, transparent, var(--gold));
 }
 h1 {
-  font: 700 5.35vw/1.45 Amiri;
+  font:
+    400 5.35vw/1.45 Hijazi,
+    Amiri;
   margin: 1.2vw 0 0.65vw;
   white-space: nowrap;
 }
@@ -837,7 +868,9 @@ h1 {
   padding: 2.3vw var(--gutter) 3vw;
 }
 .catalog h2 {
-  font: 700 32px Amiri;
+  font:
+    700 29px/1.6 "Thmanyah Sans",
+    Tajawal;
   gap: 22px;
   margin: 0 0 1.3vw;
 }
@@ -890,11 +923,15 @@ h1 {
   --art: url(data/2.webp);
 }
 .collections span {
-  font: 700 clamp(22px, 1.9vw, 38px)/1.45 Amiri;
+  font:
+    700 clamp(22px, 1.9vw, 38px)/1.45 "Thmanyah Sans",
+    Tajawal;
 }
 .collections small {
   display: block;
-  font: 500 16px Tajawal;
+  font:
+    500 16px "Thmanyah Sans",
+    Tajawal;
   margin-top: 5px;
   color: #5d6156;
 }
@@ -957,11 +994,8 @@ h1 {
     justify-content: start;
   }
   #brand {
-    font-size: 23px;
+    font-size: 26px;
     gap: 6px;
-  }
-  #brand img {
-    width: 37px;
   }
   .utilities {
     gap: 15px;
@@ -1034,9 +1068,6 @@ h1 {
     inset: 0;
     background: linear-gradient(var(--night), transparent 18%);
   }
-  .rose {
-    left: 5%;
-  }
   #terrain text {
     font-size: 26px;
   }
@@ -1080,10 +1111,14 @@ h1 {
   margin: -10px 0 14px;
 }
 #detail h2 {
-  font: 700 27px Amiri;
+  font:
+    700 27px "Thmanyah Sans",
+    Tajawal;
 }
 #title {
-  font: 700 26px Amiri;
+  font:
+    700 26px "Thmanyah Sans",
+    Tajawal;
 }
 @media (min-width: 851px) {
   .hero:before {
