@@ -20,4 +20,11 @@
 
 ## التشغيل
 
-الملف `index.html` قائم بذاته؛ يُفتح مباشرة في المتصفح أو يُنشر كما هو على GitHub Pages.
+انشر المجلد كاملًا على GitHub Pages أو شغّل `python3 -m http.server 3000` وافتح `http://localhost:3000`. يتطلب فحص الموقع HTTPS أو localhost وإذن المستخدم.
+
+## الواجهة الجديدة
+
+- بيانات الحد والمداخل والأعلام وبطاقات 112 جبلًا في `data/atlas.js`. تتوفر إحداثيات ثلاثة جبال فقط. تظهر البقية في البحث والقائمة دون علامة على الخريطة.
+- تستخدم الخريطة Leaflet. خلفية مكة المحلية في `data/mecca.webp` مشتقة من [Mapzen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) وبيانات الطرق من [OpenStreetMap](https://www.openstreetmap.org/copyright) عبر [OpenFreeMap](https://openfreemap.org/) و[OpenMapTiles](https://openmaptiles.org/). تتطلب الخرائط التفصيلية وصور Esri اتصالًا بالشبكة.
+- يفحص الموقع إحداثيات الجهاز مرة واحدة عند الطلب. إذا كانت المسافة إلى الحد أقل من دقة الجهاز مضافًا إليها هامش احتياطي قدره 30 مترًا، تظهر النتيجة غير حاسمة. هذا الهامش تقديري وليس تقديرًا رسميًا لدقة المسار.
+- تحفظ المفضلة محليًا. تراخيص Leaflet وLucide وخط Tajawal مرفقة في مجلد vendor.
