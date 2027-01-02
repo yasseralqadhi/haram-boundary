@@ -11,18 +11,65 @@
     <link rel="stylesheet" href="vendor/leaflet.css" />
     <link rel="stylesheet" href="style.css" />
   </head>
-  <body>
+  <body class="front">
     <header>
-      <h1><img src="logo.svg" alt="" />حدود الحرم المكي</h1>
+      <button id="brand"><img src="logo.svg" alt="" />أطلس الحرم</button>
       <nav>
-        <button id="home" class="active" data-icon="map">الخريطة</button>
+        <button id="start">الرئيسية</button>
+        <button id="home">الخريطة التفاعلية</button>
         <button id="saved" data-icon="bookmark">المحفوظات</button>
-        <button id="about" data-icon="info">عن المشروع</button>
+        <button id="about">عن الأطلس</button>
       </nav>
-      <button class="primary" id="locate" data-icon="locate-fixed">
-        تحديد موقعي
-      </button>
+      <div class="utilities">
+        <button
+          id="searchAll"
+          title="البحث في الأطلس"
+          data-icon="search"
+        ></button>
+        <button id="locate" data-icon="locate-fixed">تحديد موقعي</button>
+        <button id="menu" aria-label="القائمة" aria-expanded="false">
+          <svg width="24" height="20" stroke="currentColor" stroke-width="2">
+            <path d="M1 3h22M1 10h22M8 17h15" />
+          </svg>
+        </button>
+      </div>
     </header>
+    <article id="landing">
+      <section class="hero">
+        <button id="landscape" aria-label="فتح خريطة الحدود التفاعلية">
+          <svg id="terrain" viewBox="0 0 1000 640" aria-hidden="true"></svg>
+          <img class="rose" src="logo.svg" alt="" />
+        </button>
+        <div class="intro">
+          <div class="tag">مكة المكرمة</div>
+          <h1>حُدود الحَرَم المكّي</h1>
+          <p>
+            تعرّف على حدود الحرم المكي، واستكشف أعلامه ومداخله وجبال مكة على
+            خريطة تفاعلية.
+          </p>
+          <div class="cta">
+            <button id="explore" data-icon="map">استكشف الخريطة</button>
+            <button id="verify" data-icon="locate-fixed">
+              هل أنا داخل الحرم؟
+            </button>
+          </div>
+        </div>
+      </section>
+      <section class="catalog">
+        <h2>دليل المعالم</h2>
+        <div class="collections">
+          <button data-group="0">
+            <span>مداخل الحرم<small>13 مدخلًا</small></span>
+          </button>
+          <button data-group="1">
+            <span>أعلام الحدود<small>1,104 أعلام</small></span>
+          </button>
+          <button data-group="2">
+            <span>جبال مكة<small>112 جبلًا</small></span>
+          </button>
+        </div>
+      </section>
+    </article>
     <main>
       <div id="map" aria-label="خريطة حدود الحرم المكي"></div>
       <div class="tools">
@@ -39,7 +86,15 @@
       </div>
       <section id="options" hidden>
         <b>طبقات الخريطة</b>
-        <label><input type="checkbox" id="sat" />صور الأقمار الصناعية</label>
+        <label
+          ><input type="radio" name="base" id="relief" checked />التضاريس</label
+        >
+        <label><input type="radio" name="base" id="roads" />الطرق</label>
+        <label
+          ><input type="radio" name="base" id="sat" />صور الأقمار الصناعية<br /><small
+            >قد تختلف تواريخ التصوير</small
+          ></label
+        >
         <label><input type="checkbox" id="outline" checked />حدود الحرم</label>
         <label><input type="checkbox" id="dots" />جميع الأعلام</label>
       </section>
@@ -68,7 +123,7 @@
       <div id="legend">
         <span><em></em>حدود الحرم</span
         ><span><u></u><b id="key">المداخل</b></span
-        ><span><img src="kaaba.svg" alt="" />الكعبة المشرفة</span>
+        ><span><i data-icon="map-pin"></i>المسجد الحرام</span>
       </div>
       <div id="notice" role="status" hidden></div>
     </main>
@@ -78,10 +133,14 @@
         data-icon="x"
         onclick="this.parentElement.close()"
       ></button>
-      <h2>عن المشروع</h2>
+      <h2>عن الأطلس</h2>
       <p>
         خريطة تفاعلية للتعرّف على حدود الحرم المكي ومداخله وأعلامه وجبال مكة.
         تبلغ المساحة التقريبية للحرم ٥٥٦ كم² ومحيطه ١٤١ كم.
+      </p>
+      <p>
+        تعرض الرسوم بيانات التضاريس ومسار الحد، ولا تمثّل حالة المباني أو المعالم
+        في ٢٠٢٦. قد تختلف تواريخ صور الأقمار الصناعية من موضع لآخر.
       </p>
       <h3>المصادر ودقة الموقع</h3>
       <p>

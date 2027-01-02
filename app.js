@@ -1,6 +1,5 @@
 const $ = (s) => document.querySelector(s);
-icons.gate =
-  '<path d="M2 21h20M4 21V6h16v15M3 6V3h18v3M8 21v-6q0-3 4-5 4 2 4 5v6M6 3V1m12 2V1"/>';
+icons.gate = icons.route;
 function icon(name) {
   return `<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icons[name]}</svg>`;
 }
@@ -65,7 +64,7 @@ const extent = L.latLngBounds(
   map.unproject([2496 * 256, 1795 * 256], 12),
   map.unproject([2507 * 256, 1802 * 256], 12),
 );
-L.imageOverlay("data/mecca.webp", extent, {
+const terrainLayer = L.imageOverlay("data/relief.webp", extent, {
   attribution:
     '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a> · OpenFreeMap · Mapzen',
 }).addTo(map);
@@ -102,8 +101,8 @@ function marker(pos, cls, html, size, title) {
 marker(
   center,
   "holy",
-  '<img src="kaaba.svg" alt=""><span>المسجد الحرام</span>',
-  44,
+  icon("map-pin") + "<span>المسجد الحرام</span>",
+  32,
   "المسجد الحرام",
 )
   .setZIndexOffset(2000)
@@ -147,7 +146,7 @@ function showPin(r) {
       (r.g === 1 && favorites))
   )
     label = "";
-  if (r.g === 1 && r !== selected) label = "";
+
   const side = r.g === 0 ? sides[r.i] : "up";
   const m = marker(
     [r.lat, r.lng],
@@ -195,11 +194,18 @@ function renderMap() {
     if (!map.hasLayer(dots)) dots.addTo(map);
     dots.eachLayer((m) => m.setRadius(zoom > 14 ? 6 : zoom > 12 ? 4 : 3));
   } else dots.remove();
-  const base = $("#sat").checked
-    ? satellite
-    : zoom >= 13 || !extent.contains(map.getBounds())
-      ? streets
-      : null;
+  updateBase();
+}
+function updateBase() {
+  const detailed = map.getZoom() >= 13 || !extent.contains(map.getBounds());
+  const dark = $("#relief").checked && !detailed;
+  $("#map").classList.toggle("dark", dark || $("#sat").checked);
+  polygon.setStyle(
+    dark || $("#sat").checked
+      ? { color: "#fbd78c", fillColor: "#ffcc6d", fillOpacity: 0.12 }
+      : { color: "#08745c", fillColor: "#38af86", fillOpacity: 0.17 },
+  );
+  const base = $("#sat").checked ? satellite : detailed ? streets : null;
   for (const layer of [satellite, streets]) {
     if (base === layer) layer.addTo(map);
     else layer.remove();
@@ -250,12 +256,7 @@ function focusPoint(point, zoom) {
   );
 }
 overview();
-map.on("zoomend", renderMap).on("moveend", () => {
-  if (!$("#sat").checked) {
-    if (!extent.contains(map.getBounds())) streets.addTo(map);
-    else if (map.getZoom() < 13) streets.remove();
-  }
-});
+map.on("zoomend", renderMap).on("moveend", updateBase);
 map.on("click", () => {
   $("#options").hidden = true;
   panel.classList.remove("open");
@@ -271,11 +272,20 @@ $("#fit").onclick = () => {
 $("#plus").onclick = () => map.zoomIn();
 $("#minus").onclick = () => map.zoomOut();
 $("#layers").onclick = () => ($("#options").hidden = !$("#options").hidden);
-$("#sat").onchange = $("#dots").onchange = renderMap;
+document.querySelectorAll("[name=base]").forEach(
+  (el) =>
+    (el.onchange = () => {
+      terrainLayer.setUrl(
+        $("#roads").checked ? "data/mecca.webp" : "data/relief.webp",
+      );
+      renderMap();
+    }),
+);
+$("#dots").onchange = renderMap;
 $("#outline").onchange = (e) =>
   e.target.checked ? polygon.addTo(map) : polygon.remove();
 $("#handle").onclick = () => panel.classList.toggle("open");
-$("#about").onclick = () => $("dialog").showModal();
+
 function results() {
   const term = normalize(query.value.trim());
   const words = term.split(/\s+/);
@@ -331,9 +341,9 @@ tabs.forEach(
       panel.classList.add("open");
     }),
 );
-$("#home").onclick = () => browse();
+
 $("#saved").onclick = () => {
-  browse(group, !favorites);
+  navigate(favorites && !front() ? "map" : "saved");
   panel.classList.add("open");
 };
 query.oninput = results;
@@ -357,7 +367,7 @@ function openItem(r) {
       ["الطريق", r.road],
       ["المسافة بالطريق", r.km && r.km + " كم"],
       ["المسافة المباشرة", r.straight + " كم"],
-      ["وجود الشاخص", r.has ? "نعم" : "لا"],
+      ["الشاخص في دراسة ٢٠٢٥", r.has ? "نعم" : "لا"],
     ];
     description =
       r.note + (r.miles ? "<p>في كتب الفقه&#58; " + r.miles + "</p>" : "");
@@ -391,7 +401,7 @@ function openItem(r) {
       .join("</p><p>");
   }
   detail.innerHTML = `<div class="actions"><button id="back" title="رجوع">${icon("arrow-right")}</button><button id="save" title="حفظ المكان" class="${saved.has(r.id) ? "marked" : ""}">${icon("bookmark")}</button></div>
- <h2>${r.title}</h2>${facts
+ <h2>${r.title}</h2><small class="source">${["دراسة جامعة أم القرى · ٢٠٢٥", "مسح لجنة التحديد · ١٤١٧–١٤٣٠هـ", "بطاقة جغرافية من دليل جبال مكة"][r.g]}</small>${facts
    .filter((f) => f[1])
    .map(
      ([k, v]) =>
@@ -467,6 +477,9 @@ function distance(n) {
   return n >= 1000 ? (n / 1000).toFixed(2) + " كم" : Math.round(n) + " م";
 }
 $("#locate").onclick = () => {
+  if (front()) navigate("map");
+  closeMenu();
+  panel.classList.remove("open");
   if (!navigator.geolocation)
     return notice("يتطلب تحديد الموقع اتصالًا آمنًا ومتصفحًا يدعم الموقع.");
   $("#locate").disabled = true;
@@ -537,3 +550,111 @@ panel.addEventListener("touchend", (e) => {
   if (dy > 40 && !(detail.hidden ? list : detail).scrollTop)
     panel.classList.remove("open");
 });
+
+// The cover and interactive map share one boundary and Web Mercator projection.
+function drawCover() {
+  const origin = map.project([21.423, 39.8055], 12);
+  const scale = 0.742;
+  const point = (lat, lng) =>
+    map
+      .project([lat, lng], 12)
+      .subtract(origin)
+      .multiplyBy(scale)
+      .add([510, 318]);
+  const p = point(extent.getNorth(), extent.getWest());
+  const path = atlas.ring
+    .map(([lng, lat]) => {
+      const q = point(lat, lng);
+      return q.x.toFixed(1) + "," + q.y.toFixed(1);
+    })
+    .join(" ");
+  const marks = atlas.gates
+    .map((r, i) => {
+      const { x, y } = point(r.lat, r.lng);
+      const offset = {
+        0: [0, -27],
+        4: [24, 2],
+        5: [30, 7],
+        8: [0, 39],
+        10: [-21, 34],
+        11: [-8, -24],
+        3: [-20, -23],
+        2: [-12, -23],
+      }[i];
+      return `<g transform="translate(${x} ${y})"><circle r="11" fill="#f9ca6d" opacity=".22"/><circle r="6" fill="#ffdf93" stroke="#614323" stroke-width="2"/>${offset ? `<text text-anchor="${[4, 5].includes(i) ? "end" : "middle"}" x="${offset[0]}" y="${offset[1]}">${short[i]}</text>` : ""}</g>`;
+    })
+    .join("");
+  const c = point(...center);
+  $("#terrain").innerHTML =
+    `<defs><filter id="light" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7"/></filter></defs>
+ <image x="${p.x}" y="${p.y}" width="${2816 * scale}" height="${1792 * scale}" href="data/relief.webp"/>
+ <polygon points="${path}" fill="#ebbe61" fill-opacity=".08" stroke="#ffb641" stroke-width="9" filter="url(#light)"/>
+ <polygon points="${path}" fill="#dbb16c" fill-opacity=".07" stroke="#ffdc8f" stroke-width="2.7" stroke-linejoin="round"/>
+ ${marks}
+ <g transform="translate(${c.x} ${c.y})"><circle r="31" fill="#ffc975" opacity=".2"/><circle r="19" fill="#ffc975" fill-opacity=".22" stroke="#ffe8ae"/><circle r="8" fill="#ffe0a2" stroke="white" stroke-width="2"/><text text-anchor="middle" y="61" style="font-size:29px">المسجد الحرام</text></g>`;
+}
+drawCover();
+const front = () => document.body.classList.contains("front");
+function closeMenu() {
+  $("nav").classList.remove("expanded");
+  $("#menu").setAttribute("aria-expanded", "false");
+}
+function navigate(page, push = true) {
+  closeMenu();
+  if (push && location.hash !== "#" + page)
+    history.pushState(null, "", "#" + page);
+  document.body.classList.toggle("front", page === "start");
+  window.scrollTo(0, 0);
+  if (front()) {
+    $("#notice").hidden = true;
+    locationLayer.clearLayers();
+    return;
+  }
+  map.invalidateSize({ pan: false });
+  panel.classList.remove("open");
+  const savedGroup = items[group].some((r) => saved.has(r.id))
+    ? group
+    : Math.max(
+        0,
+        items.findIndex((rows) => rows.some((r) => saved.has(r.id))),
+      );
+  browse(
+    page === "saved"
+      ? savedGroup
+      : Math.max(0, ["gates", "flags", "peaks"].indexOf(page)),
+    page === "saved",
+  );
+  if (
+    page === "saved" ||
+    page === "search" ||
+    page === "peaks" ||
+    page === "flags" ||
+    page === "gates"
+  )
+    panel.classList.add("open");
+  if (page === "search") query.focus();
+  $("#options").hidden = true;
+}
+$("#menu").onclick = () =>
+  $("#menu").setAttribute(
+    "aria-expanded",
+    $("nav").classList.toggle("expanded"),
+  );
+$("#brand").onclick = $("#start").onclick = () => navigate("start");
+$("#landscape").onclick =
+  $("#home").onclick =
+  $("#explore").onclick =
+    () => navigate("map");
+$("#verify").onclick = () => $("#locate").click();
+$("#searchAll").onclick = () => navigate("search");
+$("#about").onclick = () => {
+  closeMenu();
+  $("dialog").showModal();
+};
+document.querySelectorAll("[data-group]").forEach((button, i) => {
+  button.insertAdjacentHTML("afterbegin", icon(symbols[i]));
+  button.insertAdjacentHTML("beforeend", icon("chevron-left"));
+  button.onclick = () => navigate(["gates", "flags", "peaks"][i]);
+});
+window.onpopstate = () => navigate(location.hash.slice(1) || "start", false);
+window.onpopstate();
