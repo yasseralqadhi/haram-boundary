@@ -355,11 +355,89 @@ list.onclick = (e) => {
     openItem(items[g][i]);
   }
 };
+const viewer = $("#viewer");
+function viewsFor(r) {
+  const views = [];
+  if (r.id === "2-0") {
+    for (const [file, angle] of [
+      ["n45", "الجنوب الغربي"],
+      ["n0", "الجنوب"],
+    ]) {
+      views.push({
+        file,
+        title: "من " + angle,
+        kind: "نموذج تضاريس",
+        note: "تمثيل تقريبي من نموذج ارتفاعات كوبرنيكوس (٣٠ م، سابق لعام ٢٠٢٦) وبيانات سينتينل ٢. يبيّن شكل التضاريس ولا يوثّق المباني أو تفاصيل الغار.",
+      });
+    }
+  }
+  if (r.lat && (r.g === 0 || r.g === 2)) {
+    views.push({
+      file: r.id,
+      title: "محيط " + r.title,
+      kind: "صورة فضائية",
+      note: "سينتينل ٢ · ٢٣ ديسمبر ٢٠٢٦ · ١٠ م لكل بكسل. يتوسط الإطار موضع الإحداثيات. الصورة لا تبيّن التفاصيل المعمارية.",
+    });
+  }
+  return views;
+}
+function showGallery(r, views) {
+  if (!views.length) return;
+  let index = 0;
+  const box = $("#gallery");
+  function draw(target, large) {
+    const view = views[index];
+    target.innerHTML = `
+   <button class="scene" title="${large ? "إغلاق" : "عرض المشهد كاملًا"}">
+     <img src="data/views/${view.file}.webp" alt="${r.title} · ${view.kind} · ${view.title}">
+     <span>${icon(large ? "x" : "maximize")}</span>
+   </button>
+   <div class="caption">
+     <span>${view.kind} · ${view.file === r.id ? "٢٠٢٦" : view.title}</span>
+     ${views.length === 1 ? "" : `<div class="slides"><button title="المشهد السابق">${icon("chevron-right")}</button><b>${index + 1} / ${views.length}</b><button title="المشهد التالي">${icon("chevron-left")}</button></div>`}
+   </div>
+   ${large ? `<p>${view.note}</p><small>Contains modified Copernicus Sentinel data (2026)${view.file === r.id ? "" : " · Produced using Copernicus WorldDEM-30 © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018 provided under COPERNICUS by the European Union and ESA, all rights reserved"}</small>` : ""}`;
+    target.querySelector(".scene").onclick = () => {
+      if (large) return viewer.close();
+      draw(viewer, true);
+      viewer.showModal();
+    };
+    target
+      .querySelectorAll(".slides button")
+      .forEach((b, i) => (b.onclick = () => change(i ? 1 : -1)));
+  }
+  function change(delta) {
+    index = (index + delta + views.length) % views.length;
+    draw(box, false);
+    if (viewer.open) draw(viewer, true);
+    const target = viewer.open ? viewer : box;
+    target
+      .querySelector(
+        delta > 0 ? ".slides button:last-child" : ".slides button:first-child",
+      )
+      ?.focus({ preventScroll: true });
+  }
+  for (const el of [box, viewer]) {
+    let start;
+    el.ontouchstart = (e) => (start = e.touches[0].clientX);
+    el.ontouchend = (e) => {
+      const delta = e.changedTouches[0].clientX - start;
+      if (Math.abs(delta) > 45 && views.length > 1) change(Math.sign(delta));
+    };
+    el.onkeydown = (e) => {
+      if (views.length < 2) return;
+      if (e.key === "ArrowLeft" || e.key === "ArrowRight")
+        change(e.key === "ArrowLeft" ? 1 : -1);
+    };
+  }
+  draw(box, false);
+}
+
 function openItem(r) {
   selected = r;
   $("#browse").hidden = true;
   detail.hidden = false;
-  panel.classList.toggle("open", !r.lat);
+  panel.classList.toggle("open", mobile() || !r.lat);
   let facts, description;
   if (r.g === 0) {
     facts = [
@@ -400,16 +478,43 @@ function openItem(r) {
       .filter(Boolean)
       .join("</p><p>");
   }
-  detail.innerHTML = `<div class="actions"><button id="back" title="رجوع">${icon("arrow-right")}</button><button id="save" title="حفظ المكان" class="${saved.has(r.id) ? "marked" : ""}">${icon("bookmark")}</button></div>
- <h2>${r.title}</h2><small class="source">${["دراسة جامعة أم القرى · ٢٠٢٥", "مسح لجنة التحديد · ١٤١٧–١٤٣٠هـ", "بطاقة جغرافية من دليل جبال مكة"][r.g]}</small>${facts
-   .filter((f) => f[1])
-   .map(
-     ([k, v]) =>
-       '<div class="between"><span>' + k + "</span><b>" + v + "</b></div>",
-   )
-   .join("")}
- <p>${description}</p>${r.lat ? `<div dir="ltr">${r.lat}, ${r.lng}</div><a class="primary" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${r.lat},${r.lng}">${icon("navigation")}فتح في خرائط Google</a>` : ""}
+  const views = viewsFor(r);
+  const source = [
+    "دراسة جامعة أم القرى · ٢٠٢٥",
+    "مسح لجنة التحديد · ١٤١٧–١٤٣٠هـ",
+    "دليل جبال مكة",
+  ][r.g];
+  const coords = r.lat ? `<bdi dir="ltr">${r.lat}, ${r.lng}</bdi>` : "";
+  const metrics = facts.filter(
+    ([k, v]) => v && k !== "مصدر الموقع" && !(r.g === 2 && k === "الارتفاع"),
+  );
+  const intro =
+    r.id === "2-0"
+      ? `<h3>الموقع والتضاريس</h3><p>يقع جبل النور على بُعد نحو ٤ كم شمال شرق المسجد الحرام، على يسار الطريق إلى الطائف. تبلغ مساحته نحو ٥ كم²، وتشتدّ انحداراته قرب القمة التي تشبه سنام الجمل.</p><h3>غار حراء</h3><p>في أعلى الجبل يقع غار حراء، حيث كان رسول الله ﷺ يتعبّد قبل البعثة، وفيه نزل عليه الوحي أول مرة.</p><details class="references"><summary>قراءة نص الدليل الأصلي</summary><p>${r.p}</p><p>${r.s}</p></details>`
+      : `<p>${description}</p>`;
+  detail.innerHTML = `
+ <div class="actions"><button id="back" title="رجوع">${icon("arrow-right")}</button><span>${icon(symbols[r.g])}${["مداخل الحرم", "أعلام الحدود", "جبال مكة"][r.g]}</span><button id="save" title="حفظ المكان" class="${saved.has(r.id) ? "marked" : ""}">${icon("bookmark")}</button></div>
+ ${views.length ? '<div id="gallery"></div>' : ""}
+ <div class="cardHeading"><h2>${r.title}</h2>${r.g === 2 && r.h ? `<span title="الارتفاع">${icon("mountain")}${r.h} م</span>` : ""}</div>
+ ${r.g === 2 ? "" : `<small class="source">${source}</small>`}
+ ${metrics.map(([k, v]) => `<div class="between"><span>${k}</span><b>${v}</b></div>`).join("")}
+ <div class="story">${intro}</div>
+ <details class="references"><summary>المصادر${coords ? " والإحداثيات" : ""}</summary>
+ <p>${source}</p>${r.src ? `<p>مصدر الموقع · ${r.src}</p>` : ""}${coords}
+ ${
+   views.length
+     ? `<p>${views
+         .map((v) => v.note)
+         .filter((v, i, a) => a.indexOf(v) === i)
+         .join("</p><p>")}</p>
+ <a href="https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2A_37QED_20261223_0_L2A" target="_blank" rel="noopener">بيانات المشهد الفضائي ${icon("external-link")}</a>
+ <small>Contains modified Copernicus Sentinel data (2026)</small>`
+     : ""
+ }
+ </details>
+ ${r.lat ? `<a class="primary" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${r.lat},${r.lng}">${icon("navigation")}فتح في خرائط Google</a>` : ""}
  <div class="route"><button id="prev">${icon("chevron-right")}السابق</button><button id="next">التالي${icon("chevron-left")}</button></div>`;
+  showGallery(r, views);
   detail.scrollTop = 0;
   $("#save").onclick = (e) => {
     if (saved.has(r.id)) saved.delete(r.id);
@@ -423,6 +528,8 @@ function openItem(r) {
     if (favorites) results();
   };
   $("#back").onclick = () => {
+    if (location.hash === "#jabal-al-nour")
+      history.replaceState(null, "", "#peaks");
     selected = null;
     detail.hidden = true;
     $("#browse").hidden = false;
@@ -621,7 +728,12 @@ function navigate(page, push = true) {
   browse(
     page === "saved"
       ? savedGroup
-      : Math.max(0, ["gates", "flags", "peaks"].indexOf(page)),
+      : Math.max(
+          0,
+          ["gates", "flags", "peaks"].indexOf(
+            page === "jabal-al-nour" ? "peaks" : page,
+          ),
+        ),
     page === "saved",
   );
   if (
@@ -632,6 +744,7 @@ function navigate(page, push = true) {
     page === "gates"
   )
     panel.classList.add("open");
+  if (page === "jabal-al-nour") openItem(items[2][0]);
   if (page === "search") query.focus();
   $("#options").hidden = true;
 }

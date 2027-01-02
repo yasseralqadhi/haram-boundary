@@ -1223,3 +1223,220 @@ h1 {
   max-height: 60%;
   overflow: auto;
 }
+/* Place cards */
+aside:has(#detail:not([hidden])) {
+  background: #fffcf5;
+}
+#detail {
+  padding: 0 23px 20px;
+  scrollbar-width: thin;
+  scrollbar-color: #c8bdab transparent;
+}
+#detail .actions {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin: 0 -23px;
+  background: #fffcf5f7;
+  padding: 7px 10px;
+  border-bottom: 1px solid #eadfc9;
+}
+.actions span,
+.cardHeading span,
+.slides,
+.caption,
+.cardHeading {
+  display: flex;
+  align-items: center;
+}
+.actions span,
+.cardHeading span {
+  font-size: 14px;
+  gap: 7px;
+  font-weight: 700;
+  color: #886128;
+}
+.actions span svg.icon,
+.cardHeading svg.icon {
+  width: 18px;
+}
+#gallery {
+  margin: 0 -23px;
+}
+.scene {
+  display: block;
+  position: relative;
+  width: 100%;
+  background: #f8e8ca;
+  overflow: hidden;
+}
+.scene img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+#gallery .scene img {
+  aspect-ratio: 1.92;
+  object-fit: cover;
+}
+#gallery .scene:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(0deg, #fff7e9, transparent 19%),
+    linear-gradient(-90deg, #f9eaca44, transparent 30%);
+  pointer-events: none;
+}
+.scene span {
+  position: absolute;
+  left: 14px;
+  top: 12px;
+  padding: 9px;
+  background: #fffcf5eb;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  z-index: 1;
+  color: var(--night);
+}
+.scene span svg {
+  width: 18px;
+  height: 18px;
+}
+.caption,
+.cardHeading {
+  justify-content: space-between;
+  gap: 10px;
+}
+.caption {
+  background: #fff7e9;
+  padding: 3px 18px 6px;
+  color: #785528;
+  font-size: 13px;
+  border-bottom: 1px solid #eadfc9;
+  min-height: 44px;
+}
+.slides {
+  gap: 4px;
+  white-space: nowrap;
+}
+.slides b {
+  direction: ltr;
+  font: 600 12px Arial;
+}
+.slides button {
+  width: 33px;
+  height: 33px;
+  border: 1px solid #daceb5;
+  border-radius: 50%;
+}
+.slides svg.icon {
+  width: 17px;
+}
+.cardHeading {
+  margin: 19px 0 14px;
+}
+#detail .cardHeading h2 {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.45;
+}
+.cardHeading span {
+  color: #20584d;
+  background: #e7efe6;
+  border-radius: 8px;
+  white-space: nowrap;
+  padding: 5px 10px;
+}
+.story h3 {
+  font-size: 17px;
+  color: #825d27;
+  margin: 18px 0 3px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.story h3:after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #e2d5bc;
+}
+#detail .story p {
+  margin: 9px 0 17px;
+  line-height: 1.95;
+  font-weight: 400;
+  color: #263e38;
+}
+.references {
+  font-size: 14px;
+  border-block: 1px solid #dfd6c6;
+  padding: 13px 0;
+}
+.references summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+#detail .references a {
+  justify-content: start;
+  text-decoration: underline;
+  margin: 8px 0;
+}
+#viewer {
+  width: min(92%, 950px);
+  padding: 0;
+  background: #fffcf5;
+}
+#viewer button {
+  float: none;
+  margin: 0;
+}
+#viewer .scene {
+  background: #0d2929;
+  border-radius: 0;
+}
+#viewer .scene img {
+  max-height: 64dvh;
+  object-fit: contain;
+}
+#viewer p,
+#viewer small {
+  display: block;
+  padding: 0 24px;
+}
+#viewer small {
+  padding-bottom: 20px;
+  color: #815c2e;
+}
+@media (max-width: 850px) {
+  #gallery .scene img {
+    max-height: 31dvh;
+  }
+  aside.open:has(#detail:not([hidden])) {
+    height: 87%;
+  }
+  #detail .actions {
+    padding-block: 2px;
+  }
+  #detail .cardHeading h2 {
+    font-size: 25px;
+  }
+}
+#viewer small {
+  direction: ltr;
+  font: 12px/1.55 Arial;
+}
+.story .references {
+  border-bottom: 0;
+}
+#detail .story p {
+  line-height: 1.85;
+}
+.slides button:hover {
+  background: #efe2c7;
+}
+#detail .actions button {
+  width: 40px;
+  height: 40px;
+}

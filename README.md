@@ -40,3 +40,12 @@
 - اسم الموقع والعنوان الرئيسي بخط [Birmingham Hijazi](https://github.com/XAlandK/early-quran-fonts)، © 2026 Aland Kawa Ali. الملف الأصلي دون تعديل، يخضع [لترخيص AANCL](fonts/BirminghamHijazi-LICENSE.txt) للاستخدام غير التجاري. يتطلب الاستخدام التجاري موافقة خطية مسبقة من صاحب الحقوق.
 - تستخدم الواجهة [ثمانية سانس](https://font.thmanyah.com/) من الخطوط المثبتة أو من [حزمة الويب المجتمعية](https://github.com/EngDawood/thmanyah-font-web) عبر jsDelivr. لا يضم المستودع ملفات ثمانية. راجع [ترخيص ثمانية](https://font.thmanyah.com/licenses) قبل النشر.
 - يعمل أميري وتجوال كخطين احتياطيين. لا يشمل ترخيص كود المشروع ملفات الخطوط.
+
+## مشاهد البطاقات
+
+تفتح [بطاقة جبل النور](./index.html#jabal-al-nour) بمعرض يضم منظورين تقريبيين من الجنوب الغربي والجنوب وصورة فضائية. المنظوران إسقاطان لبيانات الارتفاعات، دون مضاعفة الارتفاع، مع تلوين تضاريسي وخطوط كنتور كل ١٠ أمتار. لا يمثلان مشهدًا فوتوغرافيًا أو توثيقًا معماريًا حديثًا.
+
+- صور المداخل الثلاثة عشر والجبال الثلاثة ذات الإحداثيات مقتطفات بعرض ٤٨١ بكسل وارتفاع ٣٢١ بكسل، حول نقاط الأطلس بإسقاط EPSG:32637 من [مشهد Sentinel-2A](https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2A_37QED_20261223_0_L2A) بتاريخ ٢٣ ديسمبر ٢٠٢٦، بدقة ١٠ أمتار للبكسل. مصدرها طبقة الألوان الطبيعية TCI. لا يمكن تمييز أعلام الحدود الفردية بهذه الدقة.
+- الارتفاعات من [Copernicus DEM GLO-30](https://registry.opendata.aws/copernicus-dem/)، البلاطة N21 E039، وهي أقدم من المشهد الفضائي. استخدم المنظوران أيضًا سطوع المشهد الفضائي.
+- Contains modified Copernicus Sentinel data (2026).
+- Produced using Copernicus WorldDEM-30 © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018 provided under COPERNICUS by the European Union and ESA, all rights reserved.
