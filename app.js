@@ -147,6 +147,13 @@ function showPin(r) {
   )
     label = "";
 
+  if (
+    r.g === 2 &&
+    r !== selected &&
+    map.getZoom() < 14 &&
+    ![0, 1, 17].includes(r.i)
+  )
+    label = "";
   const side = r.g === 0 ? sides[r.i] : "up";
   const m = marker(
     [r.lat, r.lng],
@@ -355,84 +362,184 @@ list.onclick = (e) => {
     openItem(items[g][i]);
   }
 };
+const archive = {
+  "2-0": {
+    file: "nour",
+    label: "جبل النور (جبل حراء)",
+    day: "١ يناير ٢٠٢٥",
+    date: "2025-01-01",
+    author: "Kaliper1",
+    source: "Jabbal_An-Nour_(2024).jpg",
+  },
+  "0-0": {
+    file: "taneem",
+    label: "داخل مسجد السيدة عائشة بالتنعيم",
+    day: "١ يناير ٢٠٢٥",
+    date: "2025-01-01",
+    author: "Kaliper1",
+    source: "Masjid_al-Taneem_Interior.jpg",
+  },
+  "2-17": {
+    file: "arafat",
+    label: "جبل الرحمة في عرفات",
+    day: "٢٥ أكتوبر ٢٠٢٥",
+    date: "2025-10-25",
+    author: "Edibiz",
+    source: "Mount_Arafat(Jabal_ar-Ra%E1%B8%A5mah).jpg",
+    cc0: true,
+  },
+};
+function archivePhoto(id) {
+  const photo = archive[id];
+  if (!photo) return "";
+  const cut = new Date();
+  cut.setUTCFullYear(cut.getUTCFullYear() - 3);
+  if (photo.date < cut.toISOString().slice(0, 10)) return "";
+  return `<figure class="archive">
+ <button class="scene" title="عرض الصورة الأرشيفية كاملة">
+ <img src="data/archive/${photo.file}.jpg" alt="${photo.label}" />
+ <span>${icon("maximize")}</span>
+ </button>
+ <figcaption><strong>صورة أرشيفية</strong><time datetime="${photo.date}">${photo.day}</time>
+ <small>${photo.label} · <a href="https://commons.wikimedia.org/wiki/File:${photo.source}" target="_blank" rel="noopener">${photo.author}</a> · <a href="https://creativecommons.org/${photo.cc0 ? "publicdomain/zero/1.0/" : "licenses/by-sa/4.0/"}" target="_blank" rel="noopener">${photo.cc0 ? "CC0" : "CC BY-SA 4.0"}</a></small>
+ </figcaption></figure>`;
+}
+function bindPhoto() {
+  const photo = detail.querySelector(".archive");
+  if (!photo) return;
+  photo.querySelector("button").onclick = () => {
+    const dialog = $("#photograph");
+    dialog.replaceChildren(photo.cloneNode(true));
+    const close = dialog.querySelector("button");
+    close.title = "إغلاق";
+    close.querySelector("span").innerHTML = icon("x");
+    close.onclick = () => dialog.close();
+    dialog.showModal();
+  };
+}
+
 const viewer = $("#viewer");
+const angles = ["الشمال", "الشرق", "الجنوب", "الغرب"];
+const ranges = ["واسع", "متوسط", "قريب", "مرتفع"];
 function viewsFor(r) {
-  const views = [];
-  if (r.id === "2-0") {
-    for (const [file, angle] of [
-      ["n45", "الجنوب الغربي"],
-      ["n0", "الجنوب"],
-    ]) {
-      views.push({
-        file,
-        title: "من " + angle,
-        kind: "نموذج تضاريس",
-        note: "تمثيل تقريبي من نموذج ارتفاعات كوبرنيكوس (٣٠ م، سابق لعام ٢٠٢٦) وبيانات سينتينل ٢. يبيّن شكل التضاريس ولا يوثّق المباني أو تفاصيل الغار.",
-      });
-    }
-  }
-  if (r.lat && (r.g === 0 || r.g === 2)) {
-    views.push({
-      file: r.id,
-      title: "محيط " + r.title,
-      kind: "صورة فضائية",
-      note: "سينتينل ٢ · ٢٣ ديسمبر ٢٠٢٦ · ١٠ م لكل بكسل. يتوسط الإطار موضع الإحداثيات. الصورة لا تبيّن التفاصيل المعمارية.",
-    });
-  }
-  return views;
+  if (!grid[r.id]) return [];
+  const overhead = {
+    bearing: -1,
+    level: 0,
+    title: "من الأعلى",
+    kind: "صورة فضائية · ٢٣ ديسمبر ٢٠٢٦",
+    note: "صورة سينتينل ٢ لمحيط الموقع. الشمال أعلى الصورة، وعرض المشهد ٣٫٤ كم. دقة البكسل ١٠ أمتار، فلا تُرى الأعلام الفردية أو التفاصيل المعمارية.",
+  };
+  const note =
+    "منظور محسوب من صورة سينتينل ٢ ونموذج ارتفاعات كوبرنيكوس الأقدم بدقة ٣٠ م. تمثل الدائرة مركز الإحداثيات وقد تحجب التضاريس الموقع. هذه محاكاة لتضاريس المنطقة، وليست لقطة درون.";
+  return [
+    overhead,
+    ...angles.flatMap((angle, bearing) =>
+      ranges.map((range, level) => ({
+        bearing,
+        level,
+        title: "من " + angle + " · " + range,
+        kind: "منظور تضاريسي",
+        note,
+      })),
+    ),
+  ];
 }
 function showGallery(r, views) {
   if (!views.length) return;
   let index = 0;
   const box = $("#gallery");
+  const render = landscape(r.id);
   function draw(target, large) {
     const view = views[index];
+    const aerial = view.bearing < 0;
+    const label = aerial ? view.kind : view.kind + " " + view.title;
     target.innerHTML = `
    <button class="scene" title="${large ? "إغلاق" : "عرض المشهد كاملًا"}">
-     <img src="data/views/${view.file}.webp" alt="${r.title} · ${view.kind} · ${view.title}">
+     <canvas width="800" height="440" aria-label="${r.title} · ${label}" role="img"></canvas>
+     <i class="targetPoint" aria-hidden="true"></i>
      <span>${icon(large ? "x" : "maximize")}</span>
    </button>
-   <div class="caption">
-     <span>${view.kind} · ${view.file === r.id ? "٢٠٢٦" : view.title}</span>
-     ${views.length === 1 ? "" : `<div class="slides"><button title="المشهد السابق">${icon("chevron-right")}</button><b>${index + 1} / ${views.length}</b><button title="المشهد التالي">${icon("chevron-left")}</button></div>`}
+   <div class="bearings" role="group" aria-label="اتجاه المشهد">
+    ${["أعلى", ...angles].map((text, i) => `<button aria-pressed="${i === view.bearing + 1}" title="${i ? "من " + text : "من الأعلى"}">${text}</button>`).join("")}
    </div>
-   ${large ? `<p>${view.note}</p><small>Contains modified Copernicus Sentinel data (2026)${view.file === r.id ? "" : " · Produced using Copernicus WorldDEM-30 © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018 provided under COPERNICUS by the European Union and ESA, all rights reserved"}</small>` : ""}`;
+   <div class="caption">
+     <span aria-live="polite">${label}</span>
+     <div class="slides"><button title="المشهد السابق">${icon("chevron-right")}</button><b>${index + 1} / ${views.length}</b><button title="المشهد التالي">${icon("chevron-left")}</button></div>
+   </div>
+   ${aerial ? "" : `<div class="ranges" role="group" aria-label="زاوية التصوير">${ranges.map((range, i) => `<button aria-pressed="${i === view.level}">${range}</button>`).join("")}</div>`}
+   ${large ? `<p>${view.note}</p><small>Contains modified Copernicus Sentinel data (2026)${aerial ? "" : " · Produced using Copernicus WorldDEM-30 © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018 provided under COPERNICUS by the European Union and ESA, all rights reserved"}</small>` : ""}`;
+    const canvas = target.querySelector("canvas");
+    render(canvas, view.bearing, view.level)
+      .then(() => (canvas.dataset.ready = "true"))
+      .catch(() => {
+        if (canvas.isConnected)
+          canvas.parentElement.innerHTML = "تعذّر تحميل المشهد";
+      });
     target.querySelector(".scene").onclick = () => {
       if (large) return viewer.close();
-      draw(viewer, true);
       viewer.showModal();
+      draw(viewer, true);
+      viewer.querySelector(".scene").focus();
     };
+    target.querySelectorAll(".bearings button").forEach(
+      (b, i) =>
+        (b.onclick = () => {
+          const next = i === 0 ? 0 : 1 + (i - 1) * ranges.length + view.level;
+          change(next - index, ".bearings button:nth-child(" + (i + 1) + ")");
+        }),
+    );
+    target
+      .querySelectorAll(".ranges button")
+      .forEach(
+        (b, i) =>
+          (b.onclick = () =>
+            change(
+              i - view.level,
+              ".ranges button:nth-child(" + (i + 1) + ")",
+            )),
+      );
     target
       .querySelectorAll(".slides button")
       .forEach((b, i) => (b.onclick = () => change(i ? 1 : -1)));
   }
-  function change(delta) {
+  function change(delta, focus) {
     index = (index + delta + views.length) % views.length;
-    draw(box, false);
-    if (viewer.open) draw(viewer, true);
-    const target = viewer.open ? viewer : box;
-    target
-      .querySelector(
-        delta > 0 ? ".slides button:last-child" : ".slides button:first-child",
-      )
-      ?.focus({ preventScroll: true });
+    const el = viewer.open ? viewer : box;
+    draw(el, viewer.open);
+    el.querySelector(
+      focus ||
+        (delta > 0
+          ? ".slides button:last-child"
+          : ".slides button:first-child"),
+    )?.focus({ preventScroll: true });
   }
+  viewer.onclose = () => {
+    if (box.isConnected) {
+      draw(box, false);
+      box.querySelector(".scene").focus({ preventScroll: true });
+    }
+  };
   for (const el of [box, viewer]) {
     let start;
-    el.ontouchstart = (e) => (start = e.touches[0].clientX);
+    el.ontouchstart = (e) => (start = e.touches[0]);
     el.ontouchend = (e) => {
-      const delta = e.changedTouches[0].clientX - start;
-      if (Math.abs(delta) > 45 && views.length > 1) change(Math.sign(delta));
+      const delta = e.changedTouches[0].clientX - start.clientX;
+      if (
+        Math.abs(delta) > 45 &&
+        Math.abs(delta) > Math.abs(e.changedTouches[0].clientY - start.clientY)
+      )
+        change(Math.sign(delta));
     };
     el.onkeydown = (e) => {
-      if (views.length < 2) return;
-      if (e.key === "ArrowLeft" || e.key === "ArrowRight")
+      if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+        e.preventDefault();
         change(e.key === "ArrowLeft" ? 1 : -1);
+      }
     };
   }
   draw(box, false);
 }
-
 function openItem(r) {
   selected = r;
   $("#browse").hidden = true;
@@ -498,6 +605,7 @@ function openItem(r) {
  <div class="cardHeading"><h2>${r.title}</h2>${r.g === 2 && r.h ? `<span title="الارتفاع">${icon("mountain")}${r.h} م</span>` : ""}</div>
  ${r.g === 2 ? "" : `<small class="source">${source}</small>`}
  ${metrics.map(([k, v]) => `<div class="between"><span>${k}</span><b>${v}</b></div>`).join("")}
+ ${archivePhoto(r.id)}
  <div class="story">${intro}</div>
  <details class="references"><summary>المصادر${coords ? " والإحداثيات" : ""}</summary>
  <p>${source}</p>${r.src ? `<p>مصدر الموقع · ${r.src}</p>` : ""}${coords}
@@ -514,6 +622,7 @@ function openItem(r) {
  </details>
  ${r.lat ? `<a class="primary" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${r.lat},${r.lng}">${icon("navigation")}فتح في خرائط Google</a>` : ""}
  <div class="route"><button id="prev">${icon("chevron-right")}السابق</button><button id="next">التالي${icon("chevron-left")}</button></div>`;
+  bindPhoto();
   showGallery(r, views);
   detail.scrollTop = 0;
   $("#save").onclick = (e) => {

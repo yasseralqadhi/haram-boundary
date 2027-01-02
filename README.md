@@ -24,7 +24,7 @@
 
 ## الواجهة الجديدة
 
-- بيانات الحد والمداخل والأعلام وبطاقات 112 جبلًا في `data/atlas.js`. تتوفر إحداثيات ثلاثة جبال فقط. تظهر البقية في البحث والقائمة دون علامة على الخريطة.
+- بيانات الحد والمداخل والأعلام وبطاقات 112 جبلًا في `data/atlas.js`. تتوفر إحداثيات عشرة جبال، منها سبعة مواضع تقريبية مضافة من OpenStreetMap عبر OpenFreeMap. تظهر البقية في البحث والقائمة دون علامة على الخريطة.
 - تستخدم الخريطة Leaflet. خلفية مكة المحلية في `data/mecca.webp` مشتقة من [Mapzen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) وبيانات الطرق من [OpenStreetMap](https://www.openstreetmap.org/copyright) عبر [OpenFreeMap](https://openfreemap.org/) و[OpenMapTiles](https://openmaptiles.org/). تتطلب الخرائط التفصيلية وصور Esri اتصالًا بالشبكة.
 - يفحص الموقع إحداثيات الجهاز مرة واحدة عند الطلب. إذا كانت المسافة إلى الحد أقل من دقة الجهاز مضافًا إليها هامش احتياطي قدره 30 مترًا، تظهر النتيجة غير حاسمة. هذا الهامش تقديري وليس تقديرًا رسميًا لدقة المسار.
 - تحفظ المفضلة محليًا. تراخيص Leaflet وLucide وخط Tajawal مرفقة في مجلد vendor.
@@ -43,9 +43,17 @@
 
 ## مشاهد البطاقات
 
-تفتح [بطاقة جبل النور](./index.html#jabal-al-nour) بمعرض يضم منظورين تقريبيين من الجنوب الغربي والجنوب وصورة فضائية. المنظوران إسقاطان لبيانات الارتفاعات، دون مضاعفة الارتفاع، مع تلوين تضاريسي وخطوط كنتور كل ١٠ أمتار. لا يمثلان مشهدًا فوتوغرافيًا أو توثيقًا معماريًا حديثًا.
+تعرض [بطاقة جبل النور](./index.html#jabal-al-nour) وما مجموعه ١١٢٧ بطاقة ذات إحداثيات (١١٠٤ أعلام و١٣ مدخلًا و١٠ جبال) لقطة فضائية علوية وأربعة مناظير محسوبة من كل جهة أصلية. ينشئ المتصفح المناظير عند الطلب في `terrain.js`. تمثل الدائرة إحداثيات الموقع في مركز الإطار. قد تحجب التضاريس معالم خلفها. لا يمكن تمييز الأعلام الفردية أو التفاصيل المعمارية بهذه الدقة.
 
-- صور المداخل الثلاثة عشر والجبال الثلاثة ذات الإحداثيات مقتطفات بعرض ٤٨١ بكسل وارتفاع ٣٢١ بكسل، حول نقاط الأطلس بإسقاط EPSG:32637 من [مشهد Sentinel-2A](https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2A_37QED_20261223_0_L2A) بتاريخ ٢٣ ديسمبر ٢٠٢٦، بدقة ١٠ أمتار للبكسل. مصدرها طبقة الألوان الطبيعية TCI. لا يمكن تمييز أعلام الحدود الفردية بهذه الدقة.
-- الارتفاعات من [Copernicus DEM GLO-30](https://registry.opendata.aws/copernicus-dem/)، البلاطة N21 E039، وهي أقدم من المشهد الفضائي. استخدم المنظوران أيضًا سطوع المشهد الفضائي.
+- ملفات `data/region` مقسمة إلى مربعات ٥ كم بإسقاط EPSG:32637. تمثل قيم `data/grid.js` إزاحة النقطة شرقًا وجنوبًا بوحدات ١٠ أمتار عن الأصل (560000 E, 2390000 N).
+- الألوان من طبقة TCI في [مشهد Sentinel-2A](https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2A_37QED_20261223_0_L2A) بتاريخ ٢٣ ديسمبر ٢٠٢٦، بدقة ١٠ أمتار للبكسل.
+- الارتفاعات من [Copernicus DEM GLO-30](https://registry.opendata.aws/copernicus-dem/) للبلاطتين N21 E039 وN21 E040، وهي أقدم من الصورة الفضائية. أعيد أخذ العينات على شبكة ٢٠ مترًا للتوافق مع الصورة، مع تخزين الارتفاع بوحدات ٤ أمتار.
 - Contains modified Copernicus Sentinel data (2026).
 - Produced using Copernicus WorldDEM-30 © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018 provided under COPERNICUS by the European Union and ESA, all rights reserved.
+
+## الصور الأرشيفية
+
+يُعرض الأرشيف بصورة مستقلة عن المناظير المحسوبة. يُستبعد أي ملف مضى على التقاطه أكثر من ثلاث سنوات. احتفظت الصور بنسخها المصغّرة من بيانات المستودع الأصلي، دون إعادة رسمها. تواريخ الالتقاط بحسب EXIF في ويكيميديا كومنز.
+
+- [جبل النور](https://commons.wikimedia.org/wiki/File:Jabbal_An-Nour_(2024).jpg) و[داخل مسجد السيدة عائشة بالتنعيم](https://commons.wikimedia.org/wiki/File:Masjid_al-Taneem_Interior.jpg) للمصور Kaliper1، ١ يناير ٢٠٢٥، بترخيص [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+- [جبل الرحمة](https://commons.wikimedia.org/wiki/File:Mount_Arafat%28Jabal_ar-Ra%E1%B8%A5mah%29.jpg) للمصور Edibiz، ٢٥ أكتوبر ٢٠٢٥، [CC0](https://creativecommons.org/publicdomain/zero/1.0/).

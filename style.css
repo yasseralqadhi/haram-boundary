@@ -1440,3 +1440,133 @@ aside:has(#detail:not([hidden])) {
   width: 40px;
   height: 40px;
 }
+.scene canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 55dvh;
+  object-fit: contain;
+  background: #edd9b7;
+}
+#gallery .scene:after {
+  background: linear-gradient(0deg, #fff7e9a3, transparent 8%);
+}
+.targetPoint {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 18px;
+  height: 18px;
+  border: 2px solid white;
+  box-shadow:
+    0 0 0 2px #173937cc,
+    0 1px 8px #0007,
+    inset 0 0 2px 1px #173937;
+  background: #efb75155;
+  border-radius: 50%;
+}
+.bearings {
+  display: flex;
+  align-items: center;
+  padding: 8px 10px 4px;
+  gap: 4px;
+  background: #fff7e9;
+}
+.bearings button {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 0;
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #385450;
+}
+.bearings button[aria-pressed="true"] {
+  background: var(--green);
+  color: white;
+}
+#viewer .bearings button {
+  border-radius: 6px;
+}
+#viewer .scene canvas {
+  background: #10302f;
+}
+.caption {
+  padding-inline: 13px;
+}
+@media (max-width: 360px) {
+  .bearings button {
+    font-size: 13px;
+  }
+  .caption {
+    font-size: 12px;
+  }
+}
+.ranges {
+  display: flex;
+  gap: 5px;
+  padding: 6px 14px 10px;
+  background: #fff7e9;
+}
+.ranges button {
+  color: #795622;
+  border: 1px solid #dfd2ba;
+  flex: 1;
+  padding: 6px 3px;
+  font-size: 13px;
+}
+.ranges button[aria-pressed="true"] {
+  background: #795622;
+  color: white;
+}
+#viewer .ranges button,
+.ranges button {
+  border-radius: 6px;
+}
+.archive {
+  margin: 14px 0 20px;
+  border: 1px solid #e6d9bf;
+  overflow: hidden;
+  border-radius: 14px;
+  background: white;
+}
+.archive figcaption {
+  padding: 9px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+.archive figcaption time {
+  color: #805c29;
+}
+.archive figcaption small {
+  display: block;
+  width: 100%;
+  color: #4d6259;
+}
+#detail .archive a {
+  display: inline;
+  margin: 0;
+  text-decoration: underline;
+}
+#photograph {
+  padding: 0;
+  width: min(94vw, 1100px);
+}
+#photograph .archive {
+  margin: 0;
+  border: 0;
+}
+#photograph .scene {
+  float: none;
+  margin: 0;
+  border-radius: 0;
+  background: #102926;
+}
+#photograph .scene img {
+  max-height: 72dvh;
+  object-fit: contain;
+}
